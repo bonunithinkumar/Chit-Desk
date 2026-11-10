@@ -51,15 +51,22 @@ This manual process is repetitive, time-consuming, and prone to calculation erro
 
 ## 🚀 How to Run Locally
 
-### 1. Start the Backend API
+### 1. Start the Backend API (via Virtual Environment)
+Navigate into `backend/`, activate `.venv`, and run:
 ```bash
-python3 -m uvicorn app.main:app --reload --port 8000
+cd backend
+source .venv/bin/activate
+uvicorn app.main:app --reload --port 8000
 ```
+*(Or from the root directory: `backend/.venv/bin/uvicorn app.main:app --app-dir backend --reload --port 8000`)*
+
 - API Endpoint: `http://127.0.0.1:8000`
 - Interactive Swagger Docs: `http://127.0.0.1:8000/docs`
 
 ### 2. Start the Frontend Application
+Navigate into `frontend/` and start the Vite dev server:
 ```bash
+cd frontend
 npm run dev
 ```
 - App Dashboard: `http://localhost:5173`
@@ -69,21 +76,31 @@ npm run dev
 ## 📂 Project Structure At a Glance
 
 ```
-ChitDesk/
-├── app/                      # FastAPI Backend
-│   ├── database/             # SQLite connection & session maker
-│   ├── models/               # SQLAlchemy 2.0 Database Models
-│   ├── schemas/              # Pydantic Request & Response validation
-│   ├── services/             # Core business logic & calculation services
-│   ├── routers/              # FastAPI REST endpoints
-│   └── utils/                # Phone normalization & wa.me encoder
-├── src/                      # React Frontend
-│   ├── components/           # Sidebar, Header, Modal, MultiSelect UI
-│   ├── layouts/              # Dashboard desktop wrapper
-│   ├── pages/                # Dashboard, Members, Chits, Monthly Entry, Messages
-│   ├── services/             # Axios API client functions
-│   └── types/                # TypeScript interface definitions
-├── tests/                    # Backend automated unit test suite
-├── README.md                 # Project summary & launch instructions
-└── notes.md                  # Deep dive architectural notes & file mapping
+ChitDeskk/
+├── backend/                  # FastAPI Python Backend
+│   ├── .venv/                # Dedicated virtual environment
+│   ├── app/                  # Application source
+│   │   ├── database/         # SQLite connection & session maker
+│   │   ├── models/           # SQLAlchemy 2.0 Database Models
+│   │   ├── schemas/          # Pydantic Request & Response validation
+│   │   ├── services/         # Core business logic & calculation services
+│   │   ├── routers/          # FastAPI REST endpoints
+│   │   ├── utils/            # Phone normalization & wa.me encoder
+│   │   └── main.py           # FastAPI entrypoint
+│   ├── tests/                # Automated unit test suite
+│   ├── chitdesk.db           # SQLite database
+│   └── requirements.txt      # Python dependencies
+├── frontend/                 # React 18 + Vite + TypeScript Frontend
+│   ├── src/                  # React source
+│   │   ├── components/       # UI components (Header, Sidebar, Modal, MonthPicker, etc.)
+│   │   ├── layouts/          # Dashboard desktop wrapper
+│   │   ├── pages/            # Dashboard, Members, Chits, Monthly Entry, Messages, Settings
+│   │   ├── services/         # Axios API client functions
+│   │   └── types/            # TypeScript interface definitions
+│   ├── index.html            # Single page entry HTML
+│   ├── package.json          # Node dependencies & build scripts
+│   ├── vite.config.ts        # Vite configuration & /api proxy to 8000
+│   └── tailwind.config.js    # Tailwind CSS styling
+├── overview.md               # End-to-end system and process guide
+└── README.md                 # Project summary & launch instructions
 ```

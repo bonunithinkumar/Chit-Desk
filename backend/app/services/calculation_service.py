@@ -17,6 +17,12 @@ def calculate_monthly_summary(db: Session, month: str) -> List[MemberSummaryResp
     if not chit_amount_map:
         return []
 
+    # Get share counts map
+    from sqlalchemy import select
+    from app.models.models import member_chits
+    shares = db.execute(select(member_chits)).mappings().all()
+    share_map = {(row["member_id"], row["chit_id"]): row["share_count"] for row in shares}
+
     # 2. Get all members with their chits
     members = db.query(Member).order_by(Member.name.asc()).all()
 
@@ -28,13 +34,17 @@ def calculate_monthly_summary(db: Session, month: str) -> List[MemberSummaryResp
 
         for chit in member.chits:
             if chit.id in chit_amount_map:
-                amt = chit_amount_map[chit.id]
+                base_amt = chit_amount_map[chit.id]
+                sc = share_map.get((member.id, chit.id), 1)
+                total_amt = base_amt * sc
+                
                 breakdown.append(ChitBreakdownItem(
                     chit_id=chit.id,
                     chit_name=chit.name,
-                    amount=amt
+                    amount=total_amt,
+                    share_count=sc
                 ))
-                total += amt
+                total += total_amt
 
         # EXCLUDE members without any entered chit amount for the month
         if breakdown and total > 0:

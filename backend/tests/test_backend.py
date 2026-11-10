@@ -103,5 +103,48 @@ class TestChitDeskBackend(unittest.TestCase):
         self.assertEqual(ravi_msg["normalized_phone"], "919876543210")
         self.assertIn("wa.me/919876543210", ravi_msg["whatsapp_link"])
 
+    def test_multi_share_calculation(self):
+        m_res = client.post("/api/members", json={"name": "Kiran", "phone": "+91 9999988888"})
+        mid = m_res.json()["id"]
+
+        c_res = client.post("/api/chits", json={
+            "name": "Super Chit",
+            "active": True,
+            "member_shares": [{"member_id": mid, "share_count": 2}]
+        })
+        cid = c_res.json()["id"]
+
+        client.post("/api/monthly-amounts", json={
+            "month": "August 2026",
+            "amounts": [{"chit_id": cid, "amount": 5000}]
+        })
+
+        sum_res = client.get("/api/summary/August 2026")
+        self.assertEqual(sum_res.status_code, 200)
+        summaries = sum_res.json()
+        self.assertEqual(len(summaries), 1)
+        self.assertEqual(summaries[0]["total_amount"], 10000)  # 5000 * 2 shares
+        self.assertEqual(summaries[0]["chits"][0]["share_count"], 2)
+
+        msg_res = client.get("/api/messages/August 2026")
+        self.assertEqual(msg_res.status_code, 200)
+        msgs = msg_res.json()
+        self.assertIn("Super Chit x2 - ₹10000", msgs[0]["message_text"])
+        self.assertIn("Total Amount: ₹10000", msgs[0]["message_text"])
+
+    def test_delete_chit(self):
+        # Create chit
+        c_res = client.post("/api/chits", json={"name": "Temporary Chit", "active": True})
+        self.assertEqual(c_res.status_code, 201)
+        cid = c_res.json()["id"]
+
+        # Delete chit
+        del_res = client.delete(f"/api/chits/{cid}")
+        self.assertEqual(del_res.status_code, 200)
+
+        # Check it is deleted
+        get_res = client.get(f"/api/chits/{cid}")
+        self.assertEqual(get_res.status_code, 404)
+
 if __name__ == "__main__":
     unittest.main()

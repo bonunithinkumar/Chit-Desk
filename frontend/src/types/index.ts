@@ -18,25 +18,30 @@ export interface MemberUpdate {
   phone?: string;
 }
 
+export interface MemberShareItem {
+  member_id: number;
+  share_count: number;
+}
+
 export interface Chit {
   id: number;
   name: string;
   active: boolean;
   member_count: number;
-  member_ids: number[];
+  member_shares: MemberShareItem[];
   members?: Member[];
 }
 
 export interface ChitCreate {
   name: string;
   active: boolean;
-  member_ids: number[];
+  member_shares: MemberShareItem[];
 }
 
 export interface ChitUpdate {
   name?: string;
   active?: boolean;
-  member_ids?: number[];
+  member_shares?: MemberShareItem[];
 }
 
 export interface MonthlyAmountItem {
@@ -61,6 +66,7 @@ export interface ChitBreakdownItem {
   chit_id: number;
   chit_name: string;
   amount: number;
+  share_count: number;
 }
 
 export interface MemberSummary {

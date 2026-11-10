@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { getChits, saveMonthlyAmounts, getMonthlyAmounts } from '../services/api';
-import { CalendarCheck, Save, MessageSquareText, Layers, CheckCircle2, AlertCircle } from 'lucide-react';
+import { MonthPicker } from '../components/MonthPicker';
+import { Save, MessageSquareText, Layers, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const MonthlyEntryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -11,14 +12,14 @@ export const MonthlyEntryPage: React.FC = () => {
   // Selected Month State
   const [selectedMonth, setSelectedMonth] = useState('July 2026');
 
-  // Input amounts state: mapping chit_id -> amount (number or string for inputs)
+  // Input amounts state: mapping chit_id -> amount
   const [amountsMap, setAmountsMap] = useState<Record<number, string>>({});
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   // Fetch active chit groups
   const { data: activeChits = [], isLoading: isLoadingChits } = useQuery({
     queryKey: ['activeChits'],
-    queryFn: () => getChits(true), // active_only = true
+    queryFn: () => getChits(true),
   });
 
   // Fetch saved monthly amounts for selected month
@@ -53,7 +54,6 @@ export const MonthlyEntryPage: React.FC = () => {
   });
 
   const handleAmountChange = (chitId: number, val: string) => {
-    // Only allow whole positive numbers (integers)
     const cleaned = val.replace(/\D/g, '');
     setAmountsMap((prev) => ({ ...prev, [chitId]: cleaned }));
   };
@@ -87,19 +87,10 @@ export const MonthlyEntryPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Month Selection Control */}
-        <div className="flex items-center gap-3 bg-zinc-50 p-2 rounded-lg border border-zinc-200">
-          <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1.5 px-2">
-            <CalendarCheck className="w-4 h-4 text-zinc-900" />
-            Selected Month:
-          </label>
-          <input
-            type="text"
-            className="input-sharp py-1 px-3 text-sm font-semibold w-40 text-center"
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-            placeholder="e.g. July 2026"
-          />
+        {/* Clean Dropdown Month Picker */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-zinc-700">Select Month & Year:</span>
+          <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
         </div>
       </div>
 
@@ -108,7 +99,7 @@ export const MonthlyEntryPage: React.FC = () => {
         <div className="px-6 py-4 bg-zinc-50/50 border-b border-zinc-200 flex items-center justify-between">
           <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
             <Layers className="w-4 h-4 text-zinc-700" />
-            Active Chit Groups ({activeChits.length})
+            Active Chit Groups ({activeChits.length}) - {selectedMonth}
           </h3>
           {saveSuccess && (
             <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-md flex items-center gap-1.5 animate-fade-in">

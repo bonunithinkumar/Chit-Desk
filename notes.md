@@ -76,9 +76,6 @@ ChitDesk follows a clean **layered architecture** with strict separation of conc
 - [summary_router.py](file:///Users/bonukirankumar/Desktop/ChitDeskk/app/routers/summary_router.py): `GET /api/summary/dashboard`, `GET /api/summary/{month}`
 - [messages_router.py](file:///Users/bonukirankumar/Desktop/ChitDeskk/app/routers/messages_router.py): `GET /api/messages/{month}`
 
-#### 🔹 [main.py](file:///Users/bonukirankumar/Desktop/ChitDeskk/app/main.py)
-- **Functionality**: FastAPI application instantiation, CORS configuration, database table initialization on boot, router registration.
-
 ---
 
 ### 📁 Frontend Layer (`src/`)
@@ -93,31 +90,12 @@ ChitDesk follows a clean **layered architecture** with strict separation of conc
 - [components/Header.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/components/Header.tsx): Top header bar displaying section titles and mode indicators.
 - [components/Modal.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/components/Modal.tsx): Reusable modal container for forms and message previews with ESC key listeners.
 - [components/MultiSelect.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/components/MultiSelect.tsx): Searchable multi-selection control used when assigning members to chit groups.
+- [components/MonthPicker.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/components/MonthPicker.tsx): Dropdown selector for choosing month (*January..December*) and year (*2024..2030*), outputting clean strings like `"July 2026"`.
 
 #### 🔹 Application Pages (`src/pages/`)
-- [DashboardPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/DashboardPage.tsx): High-level operational summary metrics (Total Members, Active Chits, Current Month status, Messages Ready) and workflow guide.
-- [MembersPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/MembersPage.tsx): Searchable table of members with assigned chit count badges, and modal form for adding/editing member records.
+- [DashboardPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/DashboardPage.tsx): High-level operational summary metrics and workflow guide.
+- [MembersPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/MembersPage.tsx): Searchable table of members with country code dropdown (`+91`, `+1`, `+44`, `+971`, `+65`) and phone digits input field.
 - [ChitsPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/ChitsPage.tsx): Table of chit groups with Active/Inactive toggle buttons and modal form using `MultiSelect` for member assignments.
-- [MonthlyEntryPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/MonthlyEntryPage.tsx): Primary operational view for selecting month, inputting rupee amounts per chit group, saving data, and navigating to messages.
-- [MessagesPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/MessagesPage.tsx): Table displaying calculated member totals, View Message modal (with pre-formatted text & copy button), and `wa.me` links.
-- [SettingsPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/SettingsPage.tsx): Architecture overview and system documentation page.
-
----
-
-## 🧪 4. Automated Verification & Test Suite
-
-**Test Suite File**: [tests/test_backend.py](file:///Users/bonukirankumar/Desktop/ChitDeskk/tests/test_backend.py)
-
-**Execution Command**:
-```bash
-python3 -m unittest tests/test_backend.py
-```
-
-### Coverage
-1. **Phone Normalization Unit Test**: Verifies string stripping logic and proper URL encoding of `wa.me` strings.
-2. **End-to-End Business Flow Test**:
-   - Creates members (Ravi & Sita).
-   - Creates 3 chit groups (*Gold*, *Festival*, *Savings*) and assigns members across them.
-   - Posts monthly amounts for *July 2026*.
-   - Asserts monthly payable totals: Ravi (₹8000), Sita (₹6700).
-   - Validates generated message text lines and WhatsApp link parameters.
+- [MonthlyEntryPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/MonthlyEntryPage.tsx): Primary operational view with `MonthPicker` dropdowns for inputting rupee amounts per chit group.
+- [MessagesPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/MessagesPage.tsx): Features `MonthPicker` dropdowns, single-member message preview modals, and a **View All Messages ({count})** bulk preview modal to review and cross-verify all contact reminder messages at once.
+- [SettingsPage.tsx](file:///Users/bonukirankumar/Desktop/ChitDeskk/src/pages/SettingsPage.tsx): System architecture overview and system documentation page.

@@ -22,14 +22,7 @@ def get_chit(chit_id: int, db: Session = Depends(get_db)):
     chit = chit_service.get_chit_by_id(db, chit_id)
     if not chit:
         raise HTTPException(status_code=404, detail="Chit group not found")
-    return {
-        "id": chit.id,
-        "name": chit.name,
-        "active": chit.active,
-        "member_count": len(chit.members),
-        "member_ids": [m.id for m in chit.members],
-        "members": [{"id": m.id, "name": m.name, "phone": m.phone} for m in chit.members]
-    }
+    return chit_service._format_chit_response(db, chit)
 
 @router.put("/{chit_id}", response_model=ChitDetailResponse)
 def update_chit(chit_id: int, chit_in: ChitUpdate, db: Session = Depends(get_db)):
@@ -40,7 +33,7 @@ def update_chit(chit_id: int, chit_in: ChitUpdate, db: Session = Depends(get_db)
 
 @router.put("/{chit_id}/assign-members", response_model=ChitDetailResponse)
 def assign_members(chit_id: int, payload: AssignMembersRequest, db: Session = Depends(get_db)):
-    updated = chit_service.assign_members_to_chit(db, chit_id, payload.member_ids)
+    updated = chit_service.assign_members_to_chit(db, chit_id, payload.member_shares)
     if not updated:
         raise HTTPException(status_code=404, detail="Chit group not found")
     return updated
@@ -53,9 +46,8 @@ def toggle_active(chit_id: int, active: bool = Query(...), db: Session = Depends
     return updated
 
 @router.delete("/{chit_id}", status_code=status.HTTP_200_OK)
-def deactivate_chit(chit_id: int, db: Session = Depends(get_db)):
-    # Soft deletion rule: Mark chit as inactive, never hard delete completed chits
-    updated = chit_service.toggle_chit_active_status(db, chit_id, active=False)
-    if not updated:
+def delete_chit(chit_id: int, db: Session = Depends(get_db)):
+    success = chit_service.delete_chit(db, chit_id)
+    if not success:
         raise HTTPException(status_code=404, detail="Chit group not found")
-    return {"message": "Chit group marked inactive", "chit": updated}
+    return {"message": "Chit group deleted successfully"}

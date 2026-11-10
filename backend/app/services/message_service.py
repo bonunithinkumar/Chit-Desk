@@ -11,7 +11,14 @@ def generate_monthly_messages(db: Session, month: str) -> List[GeneratedMessageR
     messages = []
     for s in summaries:
         # Build bulleted chit lines
-        chit_lines = "\n".join([f"• {c.chit_name} - ₹{c.amount}" for c in s.chits])
+        chit_lines_list = []
+        for c in s.chits:
+            if c.share_count > 1:
+                chit_lines_list.append(f"• {c.chit_name} x{c.share_count} - ₹{c.amount}")
+            else:
+                chit_lines_list.append(f"• {c.chit_name} - ₹{c.amount}")
+                
+        chit_lines = "\n".join(chit_lines_list)
 
         message_text = (
             f"Hello {s.member_name},\n"

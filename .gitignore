@@ -1,13 +1,17 @@
 # Dependencies
 node_modules/
+frontend/node_modules/
 .pnp/
 .pnp.js
 
 # Production / Build output
 dist/
+frontend/dist/
 dist-ssr/
 build/
 *.bndl
+.vite/
+frontend/.vite/
 
 # Python bytecode & cache
 __pycache__/
@@ -16,16 +20,22 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+backend/**/__pycache__/
 
 # Virtual Environments
 venv/
 .venv/
 env/
 ENV/
+backend/venv/
+backend/.venv/
+backend/env/
 
 # Local SQLite Database Files
 *.db
 *.sqlite3
+backend/*.db
+backend/*.sqlite3
 chitdesk.db
 test_temp.db
 

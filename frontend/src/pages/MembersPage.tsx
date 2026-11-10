@@ -3,7 +3,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMembers, createMember, updateMember, deleteMember } from '../services/api';
 import { Member, MemberCreate } from '../types';
 import { Modal } from '../components/Modal';
-import { Search, UserPlus, Edit2, Trash2, Phone, UserCheck } from 'lucide-react';
+import { Search, UserPlus, Edit2, Trash2, Phone } from 'lucide-react';
+
+const COUNTRY_CODES = [
+  { code: '+91', label: '+91' },
+  { code: '+1', label: '+1' },
+  { code: '+44', label: '+44' },
+  { code: '+971', label: '+971' },
+  { code: '+65', label: '+65' },
+];
 
 export const MembersPage: React.FC = () => {
   const queryClient = useQueryClient();
@@ -14,7 +22,9 @@ export const MembersPage: React.FC = () => {
   const [editingMember, setEditingMember] = useState<Member | null>(null);
 
   // Form states
-  const [formData, setFormData] = useState<MemberCreate>({ name: '', phone: '' });
+  const [name, setName] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [phoneDigits, setPhoneDigits] = useState('');
 
   // Query members
   const { data: members = [], isLoading } = useQuery({
@@ -64,27 +74,44 @@ export const MembersPage: React.FC = () => {
   const closeModal = () => {
     setIsAddOpen(false);
     setEditingMember(null);
-    setFormData({ name: '', phone: '' });
+    setName('');
+    setCountryCode('+91');
+    setPhoneDigits('');
   };
 
   const handleOpenAdd = () => {
-    setFormData({ name: '', phone: '' });
+    setName('');
+    setCountryCode('+91');
+    setPhoneDigits('');
     setIsAddOpen(true);
   };
 
   const handleOpenEdit = (member: Member) => {
     setEditingMember(member);
-    setFormData({ name: member.name, phone: member.phone });
+    setName(member.name);
+
+    // Auto-detect country code from existing member phone string
+    const foundCode = COUNTRY_CODES.find((c) => member.phone.startsWith(c.code));
+    if (foundCode) {
+      setCountryCode(foundCode.code);
+      setPhoneDigits(member.phone.replace(foundCode.code, '').trim());
+    } else {
+      setCountryCode('+91');
+      setPhoneDigits(member.phone.replace(/^\+\d+\s*/, '').trim());
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.phone.trim()) return;
+    const cleanDigits = phoneDigits.replace(/\D/g, '');
+    if (!name.trim() || !cleanDigits) return;
+
+    const fullPhone = `${countryCode} ${cleanDigits}`;
 
     if (editingMember) {
-      updateMutation.mutate({ id: editingMember.id, data: formData });
+      updateMutation.mutate({ id: editingMember.id, data: { name: name.trim(), phone: fullPhone } });
     } else {
-      createMutation.mutate(formData);
+      createMutation.mutate({ name: name.trim(), phone: fullPhone });
     }
   };
 
@@ -206,25 +233,43 @@ export const MembersPage: React.FC = () => {
               required
               className="input-sharp"
               placeholder="e.g. Ravi Kumar"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-zinc-700 mb-1">
-              Phone Number (with Country Code)
+              Phone Number
             </label>
-            <input
-              type="text"
-              required
-              className="input-sharp font-mono"
-              placeholder="e.g. +91 9876543210"
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            />
-            <p className="text-[11px] text-zinc-500 mt-1">
-              Country code is required (e.g. starting with +91). Formatting (+, spaces, dashes) will be automatically cleaned for WhatsApp links.
+            
+            {/* Unified Side-by-Side Phone Input Group */}
+            <div className="flex items-center rounded-md border border-zinc-300 focus-within:border-zinc-900 focus-within:ring-1 focus-within:ring-zinc-900 overflow-hidden bg-white">
+              <select
+                className="bg-zinc-100 text-zinc-900 font-mono font-semibold text-xs py-2.5 px-3 border-r border-zinc-300 focus:outline-none cursor-pointer shrink-0"
+                value={countryCode}
+                onChange={(e) => setCountryCode(e.target.value)}
+              >
+                {COUNTRY_CODES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                inputMode="numeric"
+                required
+                className="w-full px-3 py-2 text-sm font-mono text-zinc-900 placeholder-zinc-400 focus:outline-none bg-transparent"
+                placeholder="e.g. 9876543210"
+                value={phoneDigits}
+                onChange={(e) => setPhoneDigits(e.target.value)}
+              />
+            </div>
+            
+            <p className="text-[11px] text-zinc-500 mt-1.5">
+              Saved format: <span className="font-mono font-semibold text-zinc-800">{countryCode} {phoneDigits || '9876543210'}</span>
             </p>
           </div>
 

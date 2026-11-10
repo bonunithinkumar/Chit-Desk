@@ -8,6 +8,7 @@ member_chits = Table(
     Base.metadata,
     Column("member_id", Integer, ForeignKey("Members.id", ondelete="CASCADE"), primary_key=True),
     Column("chit_id", Integer, ForeignKey("Chits.id", ondelete="CASCADE"), primary_key=True),
+    Column("share_count", Integer, default=1, nullable=False),
 )
 
 class Member(Base):

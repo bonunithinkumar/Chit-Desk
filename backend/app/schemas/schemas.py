@@ -1,5 +1,5 @@
 from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # --- Member Schemas ---
 class MemberBase(BaseModel):
@@ -28,13 +28,35 @@ class ChitBase(BaseModel):
     name: str = Field(..., min_length=1, description="Chit group name")
     active: bool = True
 
+class MemberShareItem(BaseModel):
+    member_id: int
+    share_count: int = 1
+
 class ChitCreate(ChitBase):
-    member_ids: Optional[List[int]] = []
+    member_shares: Optional[List[MemberShareItem]] = []
+    member_ids: Optional[List[int]] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def convert_member_ids(cls, data):
+        if isinstance(data, dict):
+            if "member_ids" in data and data["member_ids"] and not data.get("member_shares"):
+                data["member_shares"] = [{"member_id": mid, "share_count": 1} for mid in data["member_ids"]]
+        return data
 
 class ChitUpdate(BaseModel):
     name: Optional[str] = None
     active: Optional[bool] = None
+    member_shares: Optional[List[MemberShareItem]] = None
     member_ids: Optional[List[int]] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def convert_member_ids(cls, data):
+        if isinstance(data, dict):
+            if "member_ids" in data and data["member_ids"] and not data.get("member_shares"):
+                data["member_shares"] = [{"member_id": mid, "share_count": 1} for mid in data["member_ids"]]
+        return data
 
 class ChitResponse(ChitBase):
     id: int
@@ -44,11 +66,21 @@ class ChitResponse(ChitBase):
         from_attributes = True
 
 class ChitDetailResponse(ChitResponse):
+    member_shares: List[MemberShareItem] = []
     member_ids: List[int] = []
     members: List[MemberResponse] = []
 
 class AssignMembersRequest(BaseModel):
-    member_ids: List[int]
+    member_shares: Optional[List[MemberShareItem]] = []
+    member_ids: Optional[List[int]] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def convert_member_ids(cls, data):
+        if isinstance(data, dict):
+            if "member_ids" in data and data["member_ids"] and not data.get("member_shares"):
+                data["member_shares"] = [{"member_id": mid, "share_count": 1} for mid in data["member_ids"]]
+        return data
 
 # --- Monthly Amount Schemas ---
 class MonthlyAmountBase(BaseModel):
@@ -78,6 +110,7 @@ class ChitBreakdownItem(BaseModel):
     chit_id: int
     chit_name: str
     amount: int
+    share_count: int = 1
 
 class MemberSummaryResponse(BaseModel):
     member_id: int

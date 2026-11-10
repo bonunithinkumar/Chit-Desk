@@ -76,9 +76,11 @@ export const toggleChitActive = async (id: number, active: boolean): Promise<Chi
   return res.data;
 };
 
-export const deactivateChit = async (id: number): Promise<void> => {
+export const deleteChit = async (id: number): Promise<void> => {
   await api.delete(`/chits/${id}`);
 };
+
+export const deactivateChit = deleteChit;
 
 // --- Monthly Amounts API ---
 export const saveMonthlyAmounts = async (data: BulkMonthlyAmountCreate): Promise<MonthlyAmountRecord[]> => {
